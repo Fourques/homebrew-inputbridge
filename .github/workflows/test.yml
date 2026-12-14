@@ -1,0 +1,26 @@
+name: Test Homebrew on Apple Silicon
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: macos-15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_ANALYTICS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test formula from this checkout
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          tap="$(brew --repository)/Library/Taps/fourques/homebrew-inputbridge"
+          mkdir -p "$(dirname "$tap")"
+          ln -s "$GITHUB_WORKSPACE" "$tap"
+          brew install --build-from-source fourques/inputbridge/inputbridge
+          brew test fourques/inputbridge/inputbridge
+          inputbridge --language zh --preview "$RUNNER_TEMP/中文.png"
+          test -s "$RUNNER_TEMP/中文.png"
+          brew uninstall fourques/inputbridge/inputbridge
