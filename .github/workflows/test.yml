@@ -12,15 +12,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Test formula from this checkout
+      - name: Install the tap and exercise the application
         run: |
           set -euo pipefail
           test "$(uname -m)" = arm64
-          tap="$(brew --repository)/Library/Taps/fourques/homebrew-inputbridge"
-          mkdir -p "$(dirname "$tap")"
-          ln -s "$GITHUB_WORKSPACE" "$tap"
-          brew install --build-from-source fourques/inputbridge/inputbridge
+          brew tap fourques/inputbridge
+          cmp Formula/inputbridge.rb "$(brew --repository fourques/inputbridge)/Formula/inputbridge.rb"
+          brew install fourques/inputbridge/inputbridge
           brew test fourques/inputbridge/inputbridge
           inputbridge --language zh --preview "$RUNNER_TEMP/中文.png"
           test -s "$RUNNER_TEMP/中文.png"
           brew uninstall fourques/inputbridge/inputbridge
+          brew untap fourques/inputbridge
