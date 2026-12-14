@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   install:
-    runs-on: macos-15
+    runs-on: macos-latest
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
       HOMEBREW_NO_ANALYTICS: 1
