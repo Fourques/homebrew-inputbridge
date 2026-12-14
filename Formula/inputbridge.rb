@@ -50,6 +50,13 @@ class Inputbridge < Formula
     end
     system libexec/"venv/bin/python", "-m", "pip", "install", "--no-index", "--no-deps", *wheels
     system libexec/"venv/bin/python", "-m", "pip", "check"
+    # The wheel has little spare Mach-O header space. Keep the install name short.
+    site = libexec/"venv/lib/python3.11/site-packages"
+    binding = site/"cryptography/hazmat/bindings/_rust.abi3.so"
+    lib.install binding
+    binding.make_relative_symlink lib/binding.basename
+    # Qt SQL drivers are unused and refer to optional external database clients.
+    rm_r site/"PySide6/Qt/plugins/sqldrivers"
     libexec.install "inputbridge", "LICENSE", "THIRD_PARTY_NOTICES.md", "requirements.lock.txt"
     (bin/"inputbridge").write <<~SH
       #!/bin/bash
